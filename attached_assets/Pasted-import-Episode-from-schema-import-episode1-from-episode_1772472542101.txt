@@ -1,0 +1,101 @@
+import { Episode } from "./schema";
+import { episode1 } from "./episodes/episode1";
+import { episode2 } from "./episodes/episode2";
+import { episode3 } from "./episodes/episode3";
+import { episode4 } from "./episodes/episode4";
+import { episode5 } from "./episodes/episode5";
+import { episode6 } from "./episodes/episode6";
+import { episode7 } from "./episodes/episode7";
+import { episode8 } from "./episodes/episode8";
+import { episode9 } from "./episodes/episode9";
+import { episode10 } from "./episodes/episode10";
+import { episode11 } from "./episodes/episode11";
+import { episode12 } from "./episodes/episode12";
+import { episode13 } from "./episodes/episode13";
+import { episode14 } from "./episodes/episode14";
+import { episode15 } from "./episodes/episode15";
+import { episode16 } from "./episodes/episode16";
+import { episode17 } from "./episodes/episode17";
+import { episode18 } from "./episodes/episode18";
+import { episode19 } from "./episodes/episode19";
+import { episode20 } from "./episodes/episode20";
+import { episode21 } from "./episodes/episode21";
+import { episode22 } from "./episodes/episode22";
+import { episode23 } from "./episodes/episode23";
+import { episode24 } from "./episodes/episode24";
+import { episode25 } from "./episodes/episode25";
+import { episode26 } from "./episodes/episode26";
+import { episode27 } from "./episodes/episode27";
+import { episode28 } from "./episodes/episode28";
+import { episode29 } from "./episodes/episode29";
+import { episode30 } from "./episodes/episode30";
+import { episode31 } from "./episodes/episode31";
+import { episode32 } from "./episodes/episode32";
+import { episode33 } from "./episodes/episode33";
+import { episode34 } from "./episodes/episode34";
+
+// مصفوفة الحلقات الأصلية (تحديثات الكود)
+const rawEpisodes: Episode[] = [
+  episode1,
+  episode2,
+  episode3,
+  episode4,
+  episode5,
+  episode6,
+  episode7,
+  episode8,
+  episode9,
+  episode10,
+  episode11,
+  episode12,
+  episode13,
+  episode14,
+  episode15,
+  episode16,
+  episode17,
+  episode18,
+  episode19,
+  episode20,
+  episode21,
+  episode22,
+  episode23,
+  episode24,
+  episode25,
+  episode26,
+  episode27,
+  episode28,
+  episode29,
+  episode30,
+  episode31,
+  episode32,
+  episode33,
+  episode34,
+];
+
+/**
+ * دالة دمج الأسئلة:
+ * تقوم بأخذ الحلقات من الكود، وتتحقق إذا كان هناك نسخة معدلة في لوحة التحكم (المخزنة في الهاتف/السيرفر).
+ */
+export const getMergedEpisodes = (dashboardData: Episode[] | null): Episode[] => {
+  if (!dashboardData || dashboardData.length === 0) return rawEpisodes;
+
+  return rawEpisodes.map((originalEpisode) => {
+    // ابحث عن الحلقة في بيانات لوحة التحكم
+    const editedEpisode = dashboardData.find((e) => e.id === originalEpisode.id);
+
+    if (editedEpisode) {
+      return {
+        ...originalEpisode,
+        // ندمج الأسئلة: إذا السؤال موجود في لوحة التحكم نأخذه، وإلا نأخذ الأصلي من الكود
+        questions: originalEpisode.questions.map((originalQ) => {
+          const editedQ = editedEpisode.questions.find((eq) => eq.id === originalQ.id);
+          return editedQ ? editedQ : originalQ;
+        }),
+      };
+    }
+    return originalEpisode;
+  });
+};
+
+// تصدير المصفوفة الأساسية لضمان التوافق مع الكود القديم
+export const episodes = rawEpisodes;

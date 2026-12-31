@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+html[data-theme="emerald"] {
+  /* زمرد المسجد (ثيم رمضاني روحاني ثابت) */
+  --background: 166 66% 7%;        /* أخضر زمردي داكن جداً */
+  --foreground: 48 45% 95%;        /* عاجي دافئ مريح للعين */
+
+  --primary: 46 65% 52%;           /* ذهبي عتيق (#D4AF37) */
+  --primary-foreground: 166 66% 7%;
+
+  --secondary: 162 48% 22%;        /* أخضر محرابي */
+  --secondary-foreground: 48 45% 96%;
+
+  --accent: 168 62% 40%;           /* زمردي مضيء */
+  --accent-foreground: 0 0% 100%;
+
+  --muted: 164 42% 14%;
+  --muted-foreground: 160 18% 72%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 46 40% 26%;
+  --input: 165 48% 13%;
+  --ring: 46 65% 52%;
+
+  --radius: 0.5rem;
+
+  /* Custom Gradients */
+  --gradient-main: radial-gradient(circle at top, #0f3d32 0%, #06201a 75%);
+  --gradient-gold: linear-gradient(180deg, #E6C86E 0%, #C59B27 55%, #8F6B12 100%);
+  --gradient-silver: linear-gradient(180deg, #EAE6DC 0%, #C8C2B4 50%, #A39D8F 100%);
+  --glow-primary: rgba(212, 175, 55, 0.25);
+}
+
+html,
+body {
+  background-color: hsl(var(--background)) !important;
+  color: hsl(var(--foreground));
+  font-family: 'Cairo', sans-serif;
+  direction: rtl; /* Enforce RTL globally */
+}
+
+body {
+  @apply antialiased font-sans overflow-x-hidden relative;
+  background-image: var(--gradient-main) !important;
+  background-attachment: fixed !important;
+  min-height: 100vh;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23e6c86e' stroke-width='0.9'%3E%3Crect x='30' y='30' width='100' height='100'/%3E%3Crect x='30' y='30' width='100' height='100' transform='rotate(45 80 80)'/%3E%3Ccircle cx='80' cy='80' r='26'/%3E%3Ccircle cx='80' cy='80' r='52' stroke-dasharray='4 4'/%3E%3Cpath d='M80 0 L80 28 M80 132 L80 160 M0 80 L28 80 M132 80 L160 80'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Custom Utilities */
+@layer utilities {
+.islamic-bg {
+  position: relative;
+  background-color: #06201a; /* لون الخلفية الأخضر الداكن */
+}
+
+.islamic-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("/pattern.png");
+  background-repeat: repeat;
+  background-size: 320px auto; /* عدّل الحجم لتكبير أو تصغير الزخرفة */
+  opacity: 0.08; /* شفافية خفيفة حتى لا تزعج القراءة */
+  pointer-events: none;
+  z-index: 0;
+}
+
+.islamic-bg > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ramadan-pattern-bg {
+  background-color: #06201a;
+  background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d4af37' stroke-width='1.5' stroke-opacity='0.14'%3E%3Cpath d='M60 0l15 45 45 15-45 15-15 45-15-45L0 60l45-15z'/%3E%3Cpath d='M60 15l10 35 35 10-35 10-10 35-10-35-35-10 35-10z'/%3E%3Crect x='25' y='25' width='70' height='70' transform='rotate(45 60 60)'/%3E%3Crect x='30' y='30' width='60' height='60'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+  .text-glow {
+    text-shadow: 0 0 12px var(--glow-primary), 0 0 24px rgba(255, 255, 255, 0.18);
+  }
+
+  .border-gold {
+    border: 2px solid transparent;
+    border-image: var(--gradient-gold);
+    border-image-slice: 1;
+  }
+
+  .border-silver {
+    border: 2px solid transparent;
+    border-image: var(--gradient-silver);
+    border-image-slice: 1;
+  }
+
+  .glass-panel {
+    @apply bg-[#06201a]/70 backdrop-blur-md border border-[#d4af37]/20 shadow-xl;
+  }
+
+  .millionaire-box {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(6, 32, 26, 0.88) 20%,
+      rgba(6, 32, 26, 0.88) 80%,
+      transparent 100%
+    );
+    @apply border-y-2 border-primary/50 text-white relative flex items-center justify-center text-center;
+    box-shadow: 0 0 25px var(--glow-primary);
+  }
+
+  .hexagon-btn {
+    clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
+    @apply transition-all duration-300 hover:scale-105 active:scale-95;
+  }
+
+  .ramadan-episode-card {
+    background: linear-gradient(160deg, rgba(16, 68, 55, 0.88) 0%, rgba(6, 32, 26, 0.96) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 18px rgba(212, 175, 55, 0.12);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+
+  .ramadan-episode-card:hover {
+    border-color: rgba(230, 200, 110, 0.72);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), 0 0 26px rgba(212, 175, 55, 0.28);
+    transform: translateY(-3px);
+  }
+}
