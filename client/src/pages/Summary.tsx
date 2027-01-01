@@ -15,8 +15,8 @@ export default function Summary() {
   const scoreB = parseInt(searchParams.get("b") || "0");
   const currentEpisodeId = parseInt(searchParams.get("id") || "0");
 
-  const [teamAName, setTeamAName] = useState("فريق محمد");
-  const [teamBName, setTeamBName] = useState("فريق حكيم");
+  const [teamAName, setTeamAName] = useState("الفريق الأول");
+  const [teamBName, setTeamBName] = useState("الفريق الثاني");
 
   useEffect(() => {
     let active = true;
