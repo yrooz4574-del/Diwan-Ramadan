@@ -54,6 +54,7 @@ export async function registerRoutes(
 ): Promise<Server> {
   const sessionSecret =
     process.env.SESSION_SECRET || "diwan-ramadan-dev-secret-change-me";
+  const isProduction = process.env.NODE_ENV === "production";
 
   app.use(
     session({
@@ -64,10 +65,11 @@ export async function registerRoutes(
       secret: sessionSecret,
       resave: false,
       saveUninitialized: false,
+      proxy: true,
       cookie: {
         httpOnly: true,
         sameSite: "lax",
-        secure: false,
+        secure: isProduction,
         maxAge: 1000 * 60 * 60 * 24 * 7,
       },
     })
@@ -112,7 +114,13 @@ export async function registerRoutes(
         .onConflictDoNothing();
 
       req.session.userId = created.id;
-      return res.status(201).json({ user: created });
+      return req.session.save((err) => {
+        if (err) {
+          console.error("Session save error (register):", err);
+          return res.status(500).json({ message: "تعذر حفظ الجلسة." });
+        }
+        return res.status(201).json({ user: created });
+      });
     } catch (err) {
       console.error("Register error:", err);
       return res.status(500).json({ message: "تعذر إنشاء الحساب." });
@@ -143,7 +151,13 @@ export async function registerRoutes(
       }
 
       req.session.userId = user.id;
-      return res.json({ user: { id: user.id, username: user.username } });
+      return req.session.save((err) => {
+        if (err) {
+          console.error("Session save error (login):", err);
+          return res.status(500).json({ message: "تعذر حفظ الجلسة." });
+        }
+        return res.json({ user: { id: user.id, username: user.username } });
+      });
     } catch (err) {
       console.error("Login error:", err);
       return res.status(500).json({ message: "تعذر تسجيل الدخول." });
@@ -152,7 +166,11 @@ export async function registerRoutes(
 
   app.post("/api/auth/logout", (req, res) => {
     req.session.destroy(() => {
-      res.clearCookie("connect.sid");
+      res.clearCookie("connect.sid", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: isProduction,
+      });
       return res.json({ ok: true });
     });
   });
