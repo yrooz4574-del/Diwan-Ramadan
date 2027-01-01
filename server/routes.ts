@@ -60,7 +60,7 @@ export async function registerRoutes(
     session({
       store: new PgSession({
         pool,
-        createTableIfMissing: true,
+        createTableIfMissing: false,
       }),
       secret: sessionSecret,
       resave: false,
