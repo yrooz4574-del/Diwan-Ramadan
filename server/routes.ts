@@ -192,46 +192,65 @@ export async function registerRoutes(
 
   // --- تفضيلات أسماء الفريقين الخاصة بالمستخدم ---
   async function handleGetTeams(req: Request, res: Response) {
-    const userId = req.session.userId!;
-    const [prefs] = await db
-      .select()
-      .from(userPreferences)
-      .where(eq(userPreferences.userId, userId))
-      .limit(1);
+    try {
+      res.setHeader("Cache-Control", "no-store");
+      const userId = req.session.userId!;
+      const [prefs] = await db
+        .select()
+        .from(userPreferences)
+        .where(eq(userPreferences.userId, userId))
+        .limit(1);
 
-    return res.json({
-      teamAName: prefs?.teamAName ?? "الفريق الأول",
-      teamBName: prefs?.teamBName ?? "الفريق الثاني",
-    });
+      return res.json({
+        teamAName: prefs?.teamAName ?? "الفريق الأول",
+        teamBName: prefs?.teamBName ?? "الفريق الثاني",
+      });
+    } catch (err) {
+      console.error("Get teams error:", err);
+      return res.status(500).json({ message: "تعذر جلب أسماء الفرق." });
+    }
   }
 
   async function handleUpdateTeams(req: Request, res: Response) {
-    const userId = req.session.userId!;
-    const teamAName =
-      String(req.body?.teamAName || "الفريق الأول").trim() || "الفريق الأول";
-    const teamBName =
-      String(req.body?.teamBName || "الفريق الثاني").trim() || "الفريق الثاني";
+    try {
+      res.setHeader("Cache-Control", "no-store");
+      const userId = req.session.userId!;
+      const teamAName =
+        String(req.body?.teamAName || "الفريق الأول").trim() || "الفريق الأول";
+      const teamBName =
+        String(req.body?.teamBName || "الفريق الثاني").trim() || "الفريق الثاني";
 
-    const existing = await db
-      .select({ id: userPreferences.id })
-      .from(userPreferences)
-      .where(eq(userPreferences.userId, userId))
-      .limit(1);
-
-    if (existing.length > 0) {
-      await db
-        .update(userPreferences)
-        .set({ teamAName, teamBName, updatedAt: new Date() })
-        .where(eq(userPreferences.userId, userId));
-    } else {
-      await db.insert(userPreferences).values({
+      console.log("Updating teams:", {
         userId,
         teamAName,
         teamBName,
+        method: req.method,
       });
-    }
 
-    return res.json({ teamAName, teamBName });
+      const existing = await db
+        .select({ id: userPreferences.id })
+        .from(userPreferences)
+        .where(eq(userPreferences.userId, userId))
+        .limit(1);
+
+      if (existing.length > 0) {
+        await db
+          .update(userPreferences)
+          .set({ teamAName, teamBName, updatedAt: new Date() })
+          .where(eq(userPreferences.userId, userId));
+      } else {
+        await db.insert(userPreferences).values({
+          userId,
+          teamAName,
+          teamBName,
+        });
+      }
+
+      return res.json({ teamAName, teamBName });
+    } catch (err) {
+      console.error("Update teams error:", err);
+      return res.status(500).json({ message: "تعذر حفظ أسماء الفرق." });
+    }
   }
 
   app.get("/api/preferences/teams", requireAuth, handleGetTeams);
