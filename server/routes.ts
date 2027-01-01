@@ -191,7 +191,7 @@ export async function registerRoutes(
   });
 
   // --- تفضيلات أسماء الفريقين الخاصة بالمستخدم ---
-  app.get("/api/preferences/teams", requireAuth, async (req, res) => {
+  async function handleGetTeams(req: Request, res: Response) {
     const userId = req.session.userId!;
     const [prefs] = await db
       .select()
@@ -203,9 +203,9 @@ export async function registerRoutes(
       teamAName: prefs?.teamAName ?? "الفريق الأول",
       teamBName: prefs?.teamBName ?? "الفريق الثاني",
     });
-  });
+  }
 
-  app.patch("/api/preferences/teams", requireAuth, async (req, res) => {
+  async function handleUpdateTeams(req: Request, res: Response) {
     const userId = req.session.userId!;
     const teamAName =
       String(req.body?.teamAName || "الفريق الأول").trim() || "الفريق الأول";
@@ -232,7 +232,11 @@ export async function registerRoutes(
     }
 
     return res.json({ teamAName, teamBName });
-  });
+  }
+
+  app.get("/api/preferences/teams", requireAuth, handleGetTeams);
+  app.patch("/api/preferences/teams", requireAuth, handleUpdateTeams);
+  app.put("/api/preferences/teams", requireAuth, handleUpdateTeams);
 
   // --- الأسئلة والتعديلات المعزولة لكل مستخدم ---
   app.get("/api/questions/me", requireAuth, async (req, res) => {
